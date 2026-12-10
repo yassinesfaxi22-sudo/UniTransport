@@ -32,6 +32,22 @@ function Index() {
   const [to, setTo] = useState("Sousse");
   const [selectedBus, setSelectedBus] = useState<Bus | null>(null);
 
+  // A destination must always be different from the selected departure city.
+  const destinationCities = useMemo(
+    () => CITIES.filter((city) => city !== from),
+    [from],
+  );
+
+  const handleFromChange = useCallback(
+    (nextFrom: string) => {
+      setFrom(nextFrom);
+      // If the new departure was the current destination, move the destination
+      // to the previous departure (which is guaranteed to be a different city).
+      if (nextFrom === to) setTo(from);
+    },
+    [from, to],
+  );
+
   const list = useMemo(() => getBusesForRoute(from, to), [from, to]);
   const problems = countProblems(list);
   const closeDialog = useCallback(() => setSelectedBus(null), []);
@@ -66,7 +82,7 @@ function Index() {
             <select
               aria-label="From"
               value={from}
-              onChange={(event) => setFrom(event.target.value)}
+              onChange={(event) => handleFromChange(event.target.value)}
               className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-base text-foreground"
             >
               {CITIES.map((city) => (
@@ -93,7 +109,7 @@ function Index() {
               onChange={(event) => setTo(event.target.value)}
               className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-base text-foreground"
             >
-              {CITIES.map((city) => (
+              {destinationCities.map((city) => (
                 <option key={city}>{city}</option>
               ))}
             </select>
